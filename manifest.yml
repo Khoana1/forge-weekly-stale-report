@@ -1,0 +1,39 @@
+modules:
+  jira:globalPage:
+    - key: forge-weekly-stale-report-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Stale Report
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  scheduledTrigger:
+    - key: weekly-stale-report
+      function: generateStaleReport
+      interval: day
+  webtrigger:
+    - key: test-report
+      function: testStaleReport
+      response:
+        type: dynamic
+  function:
+    - key: generateStaleReport
+      handler: index.run
+      timeoutSeconds: 300
+    - key: testStaleReport
+      handler: index.runWebTest
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/02945b08-a966-444c-9644-190b203df9a8
